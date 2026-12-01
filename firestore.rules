@@ -1,0 +1,38 @@
+rules_version = '2';
+
+// 방(room) 하나에 참가자(members)와 뽑기 결과(draw)가 들어간다.
+// 결과는 각자의 공개키로 잠겨 있어서, 누구나 읽어도 자기 것만 열 수 있다.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function signedIn() { return request.auth != null; }
+    function roomOf(room) { return get(/databases/$(db)/documents/rooms/$(room)).data; }
+
+    match /rooms/{room} {
+      allow read: if true;
+      // 처음 방을 여는 사람이 방장이 된다.
+      allow create: if signedIn() && request.resource.data.hostUid == request.auth.uid;
+      // 방 설정과 상태는 방장만 바꾸고, 방장은 바뀌지 않는다.
+      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+                    && request.resource.data.hostUid == resource.data.hostUid;
+
+      match /members/{uid} {
+        allow read: if true;
+        // 참가는 본인 자리만, 참가를 받는 동안에만.
+        allow create, update: if signedIn() && request.auth.uid == uid
+                              && roomOf(room).status == 'open'
+                              && request.resource.data.name is string
+                              && request.resource.data.name.size() > 0
+                              && request.resource.data.name.size() <= 20
+                              && request.resource.data.pub is string
+                              && request.resource.data.pub.size() < 100;
+        // 본인이나 방장이 지울 수 있다 (중복 참가 정리).
+        allow delete: if signedIn() && (request.auth.uid == uid || roomOf(room).hostUid == request.auth.uid);
+      }
+
+      match /draw/{docId} {
+        allow read: if true;
+        allow write: if signedIn() && roomOf(room).hostUid == request.auth.uid;
+      }
+    }
+  }
+}

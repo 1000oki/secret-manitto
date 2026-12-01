@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1347" width="1000" height="1347">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffc2e0"/><stop offset="1" stop-color="#ff3a99"/></linearGradient>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#3a0b24"/><stop offset="1" stop-color="#0b0709"/></radialGradient>
+  </defs>
+  <rect width="1000" height="1347" fill="url(#bg)"/>
+  <g fill="url(#g)" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
+    <text x="500" y="330" font-size="150">SECRET</text>
+    <text x="500" y="1150" font-size="150">MANITTO</text>
+  </g>
+  <path d="M500 900 C 300 760, 280 560, 410 530 C 460 520, 490 550, 500 580 C 510 550, 540 520, 590 530 C 720 560, 700 760, 500 900 Z" fill="#e8177f" stroke="#ffb3d9" stroke-width="10"/>
+  <text x="500" y="1250" font-family="Arial, sans-serif" font-size="40" fill="#ffb3d9" text-anchor="middle">여기에 우리 모임 사진을 넣어 보세요 · public/poster.svg</text>
+</svg>

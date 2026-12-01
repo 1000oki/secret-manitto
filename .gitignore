@@ -1,0 +1,7 @@
+.firebase/
+*.log
+.DS_Store
+# 실제 모임 사진은 저장소에 넣지 않는다
+public/*.jpg
+public/*.jpeg
+public/*.png
