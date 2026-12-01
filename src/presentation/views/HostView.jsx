@@ -1,4 +1,4 @@
-// 방장 화면: 모임 정보, 초대 링크, 참가 현황, 뽑기, 다시 뽑기, 초기화.
+// 방장 화면: 모임 정보, 초대 링크, 참가 현황, 뽑기, 다시 뽑기, 초기화, 삭제.
 import { useEffect, useRef, useState } from "react";
 import { MIN_MEMBERS } from "../../domain/draw.js";
 import { groupName, isDrawn, isOpen } from "../../domain/room.js";
@@ -40,6 +40,7 @@ export function HostView({ uid, room, members }) {
           </div>
         )}
       <ResetCard members={members} onError={setErr} />
+      <DeleteCard members={members} onError={setErr} />
     </div>
   );
 }
@@ -204,6 +205,40 @@ function ResetCard({ members, onError }) {
         <button className="btn ghost small" onClick={() => { setMsg(""); setConfirming(true); }}>방 초기화</button>
       )}
       <Msg kind="ok">{msg}</Msg>
+    </section>
+  );
+}
+
+// 방을 통째로 지운다. 지우면 처음 화면으로 간다.
+function DeleteCard({ members, onError }) {
+  const { host } = useServices();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    try {
+      await host.deleteRoom(members);
+      location.href = "/";
+    } catch {
+      onError("방을 지우지 못했어요. 다시 눌러 주세요.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <span className="label-pink">방 삭제</span>
+      <p className="sub">파티가 끝났다면 방을 지워 주세요. 모임 정보, 참가자, 뽑기 결과가 모두 사라져요.</p>
+      {confirming ? (
+        <div className="confirm">
+          <p className="sub">이 방과 링크가 완전히 사라지고 되돌릴 수 없어요. 링크를 열면 '방을 찾을 수 없어요'가 나와요.</p>
+          <button className="btn" onClick={remove} disabled={busy}>네, 방을 지울게요</button>
+          <button className="btn ghost" onClick={() => setConfirming(false)}>취소</button>
+        </div>
+      ) : (
+        <button className="btn ghost small" onClick={() => setConfirming(true)}>방 삭제</button>
+      )}
     </section>
   );
 }

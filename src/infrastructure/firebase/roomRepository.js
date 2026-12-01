@@ -78,5 +78,14 @@ export function createRoomRepository(db) {
       batch.update(roomRef(roomId), { status: RoomStatus.OPEN });
       return batch.commit();
     },
+
+    // 방을 통째로 지운다. 하위 문서는 저절로 안 지워지니 참가자와 결과를 먼저 함께 지운다.
+    deleteRoom(roomId, memberUids) {
+      const batch = writeBatch(db);
+      memberUids.forEach((uid) => batch.delete(memberRef(roomId, uid)));
+      batch.delete(drawRef(roomId));
+      batch.delete(roomRef(roomId));
+      return batch.commit();
+    },
   };
 }

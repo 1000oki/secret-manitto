@@ -32,7 +32,7 @@ export function App() {
     [guest, uid, room, members, draw, typedKey, hostMode],
   );
 
-  const title = roomId && room !== undefined ? `${groupName(room)}의 마니또 뽑기` : HOME_TITLE;
+  const title = roomId && room ? `${groupName(room)}의 마니또 뽑기` : HOME_TITLE;
   useEffect(() => { document.title = title; }, [title]);
 
   const screen = pickScreen();

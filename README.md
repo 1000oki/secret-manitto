@@ -7,6 +7,8 @@
 - **서버 코드가 없어요.** Firebase Hosting + Firestore + 익명 로그인만 쓰고, Spark(무료) 요금제로 충분해요.
 - **방 여러 개.** 방마다 `?room=…` 링크가 따로 생겨요.
 - **이름 바꾸기.** 참가한 뒤에도 뽑기 전까지는 내 이름을 고칠 수 있어요.
+- **방 삭제.** 파티가 끝나면 방장이 방을 통째로 지울 수 있어요.
+- **남의 방은 안 보여요.** 방 주소를 아는 사람만 그 방을 열 수 있고, 전체 방 목록은 누구도 읽을 수 없어요.
 
 ![새 방 만들기, 참가하기, 참가 완료, 방장 화면, 봉투 도착, 내 마니또 화면](docs/screens.png)
 
@@ -17,6 +19,7 @@
 ```
 index.html                   Vite 시작 페이지
 public/poster.svg            포스터 자리 (모임 사진으로 바꿔도 돼요)
+public/share/og.png          카톡 등에 링크를 올릴 때 뜨는 미리보기 그림
 src/
   main.jsx                   시작점: 층들을 조립하고 React 화면을 띄움
   firebase-config.js         내 Firebase 프로젝트 설정 (직접 채우기)
@@ -28,7 +31,7 @@ src/
     errors.js                  규칙 위반 오류 코드
   application/               할 일(유스케이스). 저장소와 암호화는 밖에서 받아요
     guestUseCases.js           참가, 이름 바꾸기, 결과 열기, 보여 줄 화면 정하기
-    hostUseCases.js            방 만들기, 정보 수정, 빼기, 뽑기, 다시 받기, 초기화
+    hostUseCases.js            방 만들기, 정보 수정, 빼기, 뽑기, 다시 받기, 초기화, 삭제
   infrastructure/            바깥 세상과 연결
     firebase/                  익명 로그인, Firestore 읽기·쓰기
     crypto/naclCipher.js       열쇠쌍, 결과 잠그기·열기 (tweetnacl)
@@ -70,6 +73,8 @@ rooms/{roomId}/draw/result     eph, base, entries[{uid, name, sealed}]
    ```
 
    개발할 때는 `npm run dev`로 띄워요.
+
+   링크 미리보기 그림 주소는 빌드할 때 `.firebaserc`의 프로젝트 ID로 `https://<프로젝트ID>.web.app`을 채워요. 다른 주소(내 도메인)를 쓰면 `SITE_URL=https://내주소 npm run build`로 빌드해요.
 
 4. `https://<프로젝트ID>.web.app` 에서 방을 만들고, 방장 화면의 **초대 메시지 복사**로 나온 링크를 단톡방에 올려요.
 

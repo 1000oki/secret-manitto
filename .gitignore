@@ -7,3 +7,4 @@ public/*.jpeg
 public/*.png
 node_modules/
 dist/
+.idea/

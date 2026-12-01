@@ -37,5 +37,11 @@ export function createHostUseCases({ roomId, repo, cipher, hostedRooms, random }
     reset(members) {
       return repo.reset(roomId, members.map((m) => m.uid));
     },
+
+    // 방을 지우고 이 기기의 "내가 만든 방"에서도 뺀다.
+    async deleteRoom(members) {
+      await repo.deleteRoom(roomId, members.map((m) => m.uid));
+      hostedRooms.remove(roomId);
+    },
   };
 }

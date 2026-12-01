@@ -8,12 +8,15 @@ service cloud.firestore {
     function roomOf(room) { return get(/databases/$(db)/documents/rooms/$(room)).data; }
 
     match /rooms/{room} {
-      allow read: if true;
+      // 방 주소(id)를 아는 사람만 그 방 하나를 읽는다. 전체 방 목록은 누구도 못 본다.
+      allow get: if true;
       // 처음 방을 여는 사람이 방장이 된다.
       allow create: if signedIn() && request.resource.data.hostUid == request.auth.uid;
       // 방 설정과 상태는 방장만 바꾸고, 방장은 바뀌지 않는다.
       allow update: if signedIn() && resource.data.hostUid == request.auth.uid
                     && request.resource.data.hostUid == resource.data.hostUid;
+      // 방 삭제도 방장만.
+      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
 
       match /members/{uid} {
         allow read: if true;

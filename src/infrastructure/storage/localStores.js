@@ -31,5 +31,8 @@ export function createHostedRoomsStore() {
       list.unshift({ id, group });
       write(KEY, list.slice(0, 20));
     },
+    remove(id) {
+      write(KEY, read(KEY, []).filter((r) => r.id !== id));
+    },
   };
 }
