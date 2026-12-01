@@ -4,7 +4,7 @@
 //   rooms/{roomId}/draw/result     eph, base, entries, createdAt
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+} from "firebase/firestore";
 import { RoomStatus } from "../../domain/room.js";
 
 export function createRoomRepository(db) {

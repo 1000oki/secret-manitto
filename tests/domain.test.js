@@ -1,11 +1,11 @@
 // 도메인 규칙 테스트. 브라우저나 Firebase 없이 돈다: npm test
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { drawCycle, assignTargets, MIN_MEMBERS } from "../public/src/domain/draw.js";
-import { isNameTaken, findDuplicateName, cleanName } from "../public/src/domain/member.js";
-import { newRoomId, sanitizeRoomId, isHostOf } from "../public/src/domain/room.js";
-import { DomainError, ErrorCode } from "../public/src/domain/errors.js";
-import { randomInt } from "../public/src/infrastructure/random.js";
+import { drawCycle, assignTargets, MIN_MEMBERS } from "../src/domain/draw.js";
+import { isNameTaken, findDuplicateName, cleanName } from "../src/domain/member.js";
+import { newRoomId, sanitizeRoomId, isHostOf } from "../src/domain/room.js";
+import { DomainError, ErrorCode } from "../src/domain/errors.js";
+import { randomInt } from "../src/infrastructure/random.js";
 
 const people = (n) => Array.from({ length: n }, (_, i) => ({ uid: `u${i}`, name: `사람${i}`, pub: "p" }));
 

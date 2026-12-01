@@ -5,3 +5,5 @@
 public/*.jpg
 public/*.jpeg
 public/*.png
+node_modules/
+dist/

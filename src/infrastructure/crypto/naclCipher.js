@@ -1,4 +1,5 @@
-// 자물쇠(공개키)와 열쇠(비밀키)로 짝을 잠그고 여는 부분. 전역 nacl(tweetnacl)을 쓴다.
+// 자물쇠(공개키)와 열쇠(비밀키)로 짝을 잠그고 여는 부분. tweetnacl의 box를 쓴다.
+import nacl from "tweetnacl";
 // 저장 형식: { eph, base, entries: [{ uid, name, sealed }] } — 바꾸면 이미 뽑은 결과를 못 연다.
 const te = new TextEncoder();
 const td = new TextDecoder("utf-8", { fatal: true });
@@ -22,7 +23,7 @@ function nonceFor(base, i) {
 }
 
 export const naclCipher = {
-  isAvailable: () => typeof nacl !== "undefined",
+  isAvailable: () => !!nacl?.box,
 
   newKeyPair() {
     const kp = nacl.box.keyPair();
