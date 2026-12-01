@@ -54,6 +54,15 @@
       <span class="heart" aria-hidden="true">♥</span>
       <h2 id="wait-title">참가 완료!</h2>
       <p class="sub">방장이 뽑기를 누르면 이 화면에<br>봉투가 도착해요.</p>
+      <button class="btn ghost small" id="btn-rename">이름 바꾸기</button>
+      <div class="confirm rename" id="rename-box" hidden>
+        <label for="f-rename">새 이름
+          <input id="f-rename" maxlength="20" autocomplete="nickname">
+        </label>
+        <p class="msg err" id="rename-err" hidden></p>
+        <button class="btn" id="btn-rename-save">바꾸기</button>
+        <button class="btn ghost" id="btn-rename-cancel">취소</button>
+      </div>
     </section>
     <section class="card">
       <span class="label-pink" id="wait-count">지금 참가한 사람</span>

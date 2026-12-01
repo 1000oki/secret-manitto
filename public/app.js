@@ -121,6 +121,9 @@ function renderGuest(room) {
     const box = $("wait-names"); box.textContent = "";
     state.members.forEach((m) => box.appendChild(chip(m.name)));
     setText("key-code", keyCode(mySec));
+    const canRename = room.status === "open";
+    $("btn-rename").hidden = !canRename || !$("rename-box").hidden;
+    if (!canRename) $("rename-box").hidden = true;
     show("view-wait");
     return;
   }
@@ -212,6 +215,35 @@ $("btn-join").onclick = async () => {
   } finally { $("btn-join").disabled = false; }
 };
 $("f-name").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-join").click(); });
+
+// 참가 뒤 이름 바꾸기 (참가를 받는 동안만)
+const normName = (s) => s.replace(/\s+/g, "").toLowerCase();
+$("btn-rename").onclick = () => {
+  const me = state.members.find((m) => m.uid === state.uid);
+  $("f-rename").value = me ? me.name : "";
+  showMsg("rename-err", "");
+  $("btn-rename").hidden = true;
+  $("rename-box").hidden = false;
+  $("f-rename").focus();
+};
+$("btn-rename-cancel").onclick = () => { $("rename-box").hidden = true; render(); };
+$("btn-rename-save").onclick = async () => {
+  const name = $("f-rename").value.trim();
+  if (!name) { showMsg("rename-err", "이름을 넣어 주세요."); return; }
+  if (state.members.some((m) => m.uid !== state.uid && normName(m.name) === normName(name))) {
+    showMsg("rename-err", `'${name}' 이름은 이미 다른 사람이 쓰고 있어요.`);
+    return;
+  }
+  $("btn-rename-save").disabled = true;
+  try {
+    await updateDoc(doc(membersRef, state.uid), { name });
+    $("rename-box").hidden = true;
+    render();
+  } catch (e) {
+    showMsg("rename-err", state.room?.status === "open" ? "바꾸지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요." : "뽑기가 시작돼서 이름을 바꿀 수 없어요.");
+  } finally { $("btn-rename-save").disabled = false; }
+};
+$("f-rename").addEventListener("keydown", (e) => { if (e.key === "Enter") $("btn-rename-save").click(); });
 
 $("btn-copy-key").onclick = () => copy($("key-code").textContent, "key-copy-msg", "복사했어요. '나와의 채팅'에 붙여 넣어 보관하세요.");
 
