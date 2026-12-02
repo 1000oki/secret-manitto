@@ -1,89 +1,90 @@
-<p align="center">
-  <img src="docs/banner.svg" alt="SECRET MANITTO: 링크 하나로 참가하고, 방장도 결과를 모르는 마니또 뽑기" width="100%">
-</p>
+# Secret Manitto
 
-<p align="center">
-  <img alt="React 18" src="https://img.shields.io/badge/React-18.3-e8177f?style=flat-square&logo=react&logoColor=white&labelColor=1a0f15">
-  <img alt="Vite 5" src="https://img.shields.io/badge/Vite-5.4-e8177f?style=flat-square&logo=vite&logoColor=white&labelColor=1a0f15">
-  <img alt="Firebase 11" src="https://img.shields.io/badge/Firebase-11-e8177f?style=flat-square&logo=firebase&logoColor=white&labelColor=1a0f15">
-  <img alt="tweetnacl" src="https://img.shields.io/badge/tweetnacl-box-e8177f?style=flat-square&labelColor=1a0f15">
-  <img alt="node:test" src="https://img.shields.io/badge/tests-node%3Atest-e8177f?style=flat-square&logo=nodedotjs&logoColor=white&labelColor=1a0f15">
-</p>
+단톡방 링크로 참가하고, 방장도 결과를 모르는 마니또 뽑기 웹앱.
 
-<p align="center">
-  <!-- 서비스 주소: href의 # 을 바꿔 주세요 -->
-  <a href="#"><b>바로 써 보기</b></a> (준비 중)
-  &nbsp;·&nbsp;
-  <!-- 블로그 주소: href의 # 을 바꿔 주세요 -->
-  <a href="#"><b>만든 이야기</b></a> (준비 중)
-</p>
-
-## 소개
-
-단톡방에 링크 하나만 올리면 각자 이름을 넣고 참가하고, 방장이 뽑기를 누르면 각자 휴대폰에 봉투가 도착하는 마니또 뽑기예요. 설치도 회원가입도 없어요.
-
-짝을 정해 주는 사람이 결과를 다 알게 되는 게 아쉬워서 만들었어요. 결과는 사람마다 따로 잠겨 있어서 **방장도 남의 짝을 몰라요.**
+![React](https://img.shields.io/badge/React-18.3-61dafb?style=flat-square&logo=react&logoColor=white)
+![Vite](https://img.shields.io/badge/Vite-5.4-646cff?style=flat-square&logo=vite&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-11-ffca28?style=flat-square&logo=firebase&logoColor=black)
+![tweetnacl](https://img.shields.io/badge/tweetnacl-1.0.3-555?style=flat-square)
+![node:test](https://img.shields.io/badge/tests-node%3Atest-339933?style=flat-square&logo=nodedotjs&logoColor=white)
 
 ![새 방 만들기, 참가하기, 참가 완료, 방장 화면, 봉투 도착, 내 마니또 화면](docs/screens.png)
 
-<!-- 시연 GIF: docs/demo.gif 를 넣고 주석을 풀어 주세요.
-<p align="center"><img src="docs/demo.gif" alt="참가부터 봉투 열기까지" width="360"></p>
--->
+## Features
 
-## 사용 방법
+**참가자**
+- 이름만 입력해 참가 (Firebase 익명 로그인)
+- 뽑기 전까지 이름 변경
+- 실시간 참가 현황
+- 결과 봉투 열기, 열쇠 코드로 다른 기기에서 열기
 
-1. **방장**이 방을 만들고 초대 메시지를 단톡방에 올려요.
-2. **참가자**는 링크를 열고 이름만 넣어요. (방장도 참가해야 마니또에 들어가요)
-3. 3명 이상 모이면 방장이 **뽑기**를 눌러요.
-4. 각자 화면에 온 봉투를 열면 내 마니또가 나와요.
+**방장**
+- 방 생성 (모임 이름, 선물 금액, 파티 날짜), 정보 자동 저장
+- 초대 메시지 복사
+- 참가자 제외 (뽑기 전)
+- 뽑기, 다시 뽑기, 참가 다시 받기, 초기화, 방 삭제
 
-> 결과를 여는 열쇠는 **참가한 휴대폰, 그 브라우저**에만 있어요. 카톡에서 참가했다면 카톡에서 열어 주세요. 다른 기기에서 보려면 참가 화면의 열쇠 코드를 보관해 두세요.
+**규칙**
+- 3명 이상부터 뽑기, 자기 자신 제외, 전원이 하나의 순환으로 연결
+- 공백·대소문자만 다른 이름은 중복으로 처리
+- 방장 화면은 방을 만든 계정(브라우저)만 접근
 
-## 기능
+## Architecture
 
-**참가자**: 이름으로 참가 · 뽑기 전 이름 바꾸기 · 실시간 참가 현황 · 봉투 열기 · 열쇠 코드로 다른 기기에서 열기
+의존 방향은 바깥에서 안쪽으로만 향한다. React와 Firebase는 바깥 계층에만 있다.
 
-**방장**: 방 만들기(모임 이름, 선물 금액, 파티 날짜) · 정보 자동 저장 · 초대 메시지 복사 · 참가자 빼기 · 뽑기 / 다시 뽑기 · 참가 다시 받기 · 초기화 · 방 삭제
+| Layer | 역할 |
+| --- | --- |
+| `domain` | 짝 뽑기, 이름 규칙, 방 상태, 오류 코드. 외부 의존 없음 |
+| `application` | 참가·뽑기·결과 열기 등 유스케이스. 저장소, 암호화, 키 저장소를 주입받음 |
+| `infrastructure` | Firestore, 익명 로그인, tweetnacl, localStorage, 난수 |
+| `presentation` | React 화면. 상태에 따라 화면 선택, 오류 코드를 문구로 변환 |
 
-**공통**: 같은 이름 중복 참가 막기 · 자기 자신은 안 걸리는 한 바퀴 뽑기 · 카톡 링크 미리보기 · 방장 화면은 만든 브라우저에서만
+계층 조립은 `src/main.jsx`에서만 한다.
 
-## 구조
-
-클린 아키텍처처럼 네 층으로 나눴고, 안쪽 층은 바깥 층을 모릅니다. React와 Firebase는 바깥에만 있어서 규칙은 그것들 없이 테스트돼요.
-
-```
-src/
-  domain/          규칙: 짝 뽑기, 이름 중복, 방 상태
-  application/     유스케이스: 참가, 뽑기, 결과 열기 (저장소·암호화는 주입받음)
-  infrastructure/  Firestore, 익명 로그인, tweetnacl, localStorage
-  presentation/    React 화면
-  main.jsx         층들을 조립
-firestore.rules    접근 규칙
-tests/             도메인 테스트
-```
+## Data Model
 
 ```
-rooms/{roomId}                 hostUid, group, budget, date, status
-rooms/{roomId}/members/{uid}   name, pub(공개키), joinedAt
-rooms/{roomId}/draw/result     eph, base, entries[{ uid, name, sealed }]
+rooms/{roomId}                 hostUid, group, budget, date, status(open|drawn), createdAt
+rooms/{roomId}/members/{uid}   name, pub, joinedAt
+rooms/{roomId}/draw/result     eph, base, entries[{ uid, name, sealed }], createdAt
 ```
 
-## 암호화와 한계
+`firestore.rules` 요약:
+- 방은 id로 단건 조회만 허용하고 목록 조회는 막는다. 수정·삭제는 방장만.
+- 참가자는 본인 문서만, 방이 `open`일 때만 쓸 수 있다.
+- 뽑기 결과는 방장만 쓴다.
+- 문서 필드와 문자열 길이를 검사한다.
 
-참가할 때 각자 브라우저에서 열쇠쌍을 만들고 공개키만 올려요. 뽑을 때 방장 브라우저가 각 결과를 그 사람의 공개키로 잠가 저장해요 (tweetnacl `box`). 그래서 비밀키가 있는 본인만 열 수 있어요.
+## Encryption
 
-모임 안에서 결과가 실수로 새는 걸 막는 정도이고, 작정한 사람까지 막지는 못해요.
+tweetnacl `box` (X25519 + XSalsa20-Poly1305)를 쓴다.
 
-- 방장이 개발자 도구를 열면 잠그기 전의 결과를 볼 수 있어요. 서버가 없어서 뽑기가 공정했는지도 확인하지 않아요.
-- 참가자 이름은 잠기지 않아요. 방 링크를 아는 사람은 볼 수 있어요.
-- 브라우저 데이터를 지우면 열쇠(결과)와 방장 권한이 사라져요.
-- Firebase 무료 한도를 넘으면 요금 대신 그날 서비스가 멈춰요.
+1. 참가 시 참가자 브라우저에서 키쌍을 만든다. 비밀키는 `localStorage`에 두고 공개키만 Firestore에 저장한다.
+2. 뽑기 시 방장 브라우저에서 짝을 정하고, 일회용 키쌍으로 각 결과(마니또 이름)를 해당 참가자의 공개키로 암호화한다. nonce는 무작위 24바이트에 순번을 XOR해 항목마다 다르게 만든다.
+3. 참가자는 자기 비밀키로 복호화되는 항목만 열 수 있다.
 
-## 직접 띄우기
+열쇠 코드(`K-…`)는 비밀키를 URL-safe Base64로 바꾼 값이다.
 
-1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만들고, **익명 로그인**과 **Firestore**(프로덕션 모드)를 켜고, 웹 앱을 추가해요.
-2. `src/firebase-config.js`와 `.firebaserc`의 `YOUR_…` 값을 내 프로젝트 값으로 바꿔요.
-3. 빌드하고 배포해요. (Node 18 이상)
+### Limitations
+
+- 짝은 방장 브라우저에서 평문으로 정한 뒤 암호화한다. 방장이 개발자 도구로 그 시점의 값을 볼 수 있다.
+- 서버 로직이 없어 뽑기 결과의 공정성을 검증하지 않는다. 방장이 클라이언트를 수정하면 임의의 결과를 저장할 수 있다.
+- 참가자 이름과 각 봉투의 수신자 이름은 평문이다. 암호화되는 것은 마니또 이름뿐이다.
+- 방 id(8자)를 아는 사람은 참가자 목록을 읽고, 참가를 받는 동안 참가할 수 있다.
+- 비밀키는 브라우저에만 있다. 저장소를 지우면 열쇠 코드 없이는 결과를 열 수 없다.
+- 방장 권한은 익명 계정에 묶여 있어 브라우저 데이터를 지우면 잃는다.
+
+## Getting Started
+
+Node 18 이상이 필요하다.
+
+1. [Firebase 콘솔](https://console.firebase.google.com)에서 프로젝트를 만든다.
+   - Authentication → 익명 로그인 사용
+   - Firestore Database → 프로덕션 모드로 생성
+   - 웹 앱 추가
+2. `src/firebase-config.js`와 `.firebaserc`의 `YOUR_…` 값을 채운다.
+3. 빌드하고 배포한다.
 
 ```bash
 npm install
@@ -92,12 +93,12 @@ npx firebase-tools login
 npx firebase-tools deploy --only hosting,firestore
 ```
 
-개발할 때는 `npm run dev`, 내 도메인을 쓰면 `SITE_URL=https://내주소 npm run build`로 빌드해요 (링크 미리보기 주소용).
+로컬 개발은 `npm run dev`. 링크 미리보기(`og:image`) 주소는 빌드 시 `https://<projectId>.web.app`으로 채워지며, 다른 도메인은 `SITE_URL=https://example.com npm run build`로 지정한다.
 
-## 테스트
+## Test
 
 ```bash
 npm test
 ```
 
-뽑기 규칙(자기 자신 제외, 한 바퀴, 3명 이상, 중복 이름 금지)과 이름·방 id 규칙을 확인해요.
+`node:test`로 도메인 규칙(순환 뽑기, 최소 인원, 중복 이름, 이름 정규화, 방 id)을 검사한다.
