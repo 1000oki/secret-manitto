@@ -6,9 +6,11 @@ import { useServices } from "../services.js";
 import { useCopy } from "../hooks.js";
 import { errorText, NETWORK_FAIL } from "../messages.js";
 import { Msg } from "../components.jsx";
+import { GoogleCard } from "./GoogleCard.jsx";
 
-export function HostView({ uid, room, members }) {
+export function HostView({ auth, room, members }) {
   const { host, roomId, roomUrl } = useServices();
+  const { uid } = auth;
   const [err, setErr] = useState("");
   const [drawing, setDrawing] = useState(false);
   const joined = members.some((m) => m.uid === uid);
@@ -243,13 +245,22 @@ function DeleteCard({ members, onError }) {
   );
 }
 
-export function HostDeniedView() {
+export function HostDeniedView({ auth }) {
   const { roomId, roomUrl } = useServices();
   return (
-    <section className="card center">
-      <h2>방장 화면은 방을 연 사람만 볼 수 있어요</h2>
-      <p className="sub">참가하려면 아래 버튼을 눌러 주세요.</p>
-      <a className="btn" href={roomUrl(roomId)}>참가 화면으로</a>
-    </section>
+    <div className="stack">
+      <section className="card center">
+        <h2>방장 화면은 방을 연 사람만 볼 수 있어요</h2>
+        <p className="sub">참가하려면 아래 버튼을 눌러 주세요.</p>
+        <a className="btn" href={roomUrl(roomId)}>참가 화면으로</a>
+      </section>
+      {!auth.google && (
+        <GoogleCard
+          auth={auth}
+          title="방장이신가요?"
+          desc="방을 만들 때 쓴 구글 계정으로 로그인하면 방장 화면이 열려요."
+        />
+      )}
+    </div>
   );
 }

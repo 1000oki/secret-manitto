@@ -5,6 +5,8 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{db}/documents {
     function signedIn() { return request.auth != null; }
+    // 구글 계정이 연결된 로그인(방장용).
+    function google() { return signedIn() && 'google.com' in request.auth.token.firebase.identities; }
     function roomOf(room) { return get(/databases/$(db)/documents/rooms/$(room)).data; }
     // 방 문서에는 정해진 칸만, 화면 입력 길이만큼만 (용량 채우기 장난 막기).
     function validRoom(d) {
@@ -18,8 +20,10 @@ service cloud.firestore {
     match /rooms/{room} {
       // 방 주소(id)를 아는 사람만 그 방 하나를 읽는다. 전체 방 목록은 누구도 못 본다.
       allow get: if true;
+      // 목록 조회는 내가 방장인 방만 (where hostUid == 내 uid 조회).
+      allow list: if signedIn() && resource.data.hostUid == request.auth.uid;
       // 처음 방을 여는 사람이 방장이 된다.
-      allow create: if signedIn() && request.resource.data.hostUid == request.auth.uid
+      allow create: if google() && request.resource.data.hostUid == request.auth.uid
                     && validRoom(request.resource.data);
       // 방 설정과 상태는 방장만 바꾸고, 방장은 바뀌지 않는다.
       allow update: if signedIn() && resource.data.hostUid == request.auth.uid

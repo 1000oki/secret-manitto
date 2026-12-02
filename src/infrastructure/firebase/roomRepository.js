@@ -4,6 +4,7 @@
 //   rooms/{roomId}/draw/result     eph, base, entries, createdAt
 import {
   doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
+  query, where, limit, getDocs,
 } from "firebase/firestore";
 import { RoomStatus } from "../../domain/room.js";
 
@@ -30,6 +31,15 @@ export function createRoomRepository(db) {
         onSnapshot(drawRef(roomId), (s) => onDraw(s.exists() ? s.data() : null), onError),
       ];
       return () => unsubs.forEach((u) => u());
+    },
+
+    // 내가 방장인 방 목록. 규칙상 본인 방만 조회된다. 최근 만든 방이 앞에 온다.
+    async listHostedRooms(uid) {
+      const qs = await getDocs(query(collection(db, "rooms"), where("hostUid", "==", uid), limit(20)));
+      return qs.docs
+        .map((d) => ({ id: d.id, group: d.data().group, at: d.data().createdAt?.toMillis?.() ?? 0 }))
+        .sort((a, b) => b.at - a.at)
+        .map(({ id, group }) => ({ id, group }));
     },
 
     createRoom(roomId, { hostUid, group, budget, date }) {

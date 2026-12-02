@@ -2,17 +2,19 @@
 import { useEffect, useState } from "react";
 import { useServices } from "./services.js";
 
-// 익명 로그인한 내 uid. 로그인 전이면 null.
+// 내 로그인 상태. uid는 로그인 전이면 null, google은 구글 계정이 연결됐는지.
+// connectGoogle()은 구글 계정을 연결(또는 그 계정으로 로그인)한다.
 export function useAuth() {
   const { auth } = useServices();
-  const [uid, setUid] = useState(null);
+  const [user, setUser] = useState(null);
   const [failed, setFailed] = useState(false);
   useEffect(() => {
-    const stop = auth.watchUser(setUid);
+    const stop = auth.watchUser(setUser);
     auth.signIn().catch(() => setFailed(true));
     return stop;
   }, [auth]);
-  return { uid, failed };
+  const connectGoogle = async () => setUser(await auth.useGoogle());
+  return { uid: user?.uid ?? null, google: !!user?.google, failed, connectGoogle };
 }
 
 // 방, 참가자, 뽑기 결과를 실시간으로. 아직 못 받았으면 room/draw는 undefined.

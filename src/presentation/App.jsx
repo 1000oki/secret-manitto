@@ -52,18 +52,18 @@ export function App() {
   function pickScreen() {
     const loading = { poster: BIG_POSTER, subtitle: JOIN_SUBTITLE, body: <Loading /> };
     if (!uid) return loading;
-    if (!roomId) return { poster: BIG_POSTER, subtitle: "새 방을 만들고 링크를 단톡방에 올려 주세요", body: <HomeView uid={uid} /> };
+    if (!roomId) return { poster: BIG_POSTER, subtitle: "새 방을 만들고 링크를 단톡방에 올려 주세요", body: <HomeView auth={auth} /> };
     if (room === undefined) return loading;
     return hostMode ? hostScreen() : guestScreen();
   }
 
   function hostScreen() {
     if (!room) return { poster: NO_POSTER, subtitle: "방장 화면", body: <NoRoomView /> };
-    if (!isHostOf(room, uid)) return { poster: NO_POSTER, subtitle: "방장 화면", body: <HostDeniedView /> };
+    if (!isHostOf(room, uid)) return { poster: NO_POSTER, subtitle: "방장 화면", body: <HostDeniedView auth={auth} /> };
     return {
       poster: NO_POSTER,
       subtitle: "방장 화면 · 참가 현황이 실시간으로 보여요",
-      body: <HostView uid={uid} room={room} members={members} />,
+      body: <HostView auth={auth} room={room} members={members} />,
     };
   }
 
