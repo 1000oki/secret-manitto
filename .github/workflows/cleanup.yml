@@ -1,0 +1,40 @@
+# 30일 지난 방 정리.
+# 기본은 꺼져 있다. 켜려면 저장소 Settings → Secrets and variables → Actions 에서
+#   Secrets   FIREBASE_SERVICE_ACCOUNT = 서비스 계정 키(JSON 전체)
+#   Variables CLEANUP_ENABLED = true
+# 를 넣는다. 손으로 돌릴 때는 Actions 탭 → cleanup → Run workflow (기본은 시험 실행).
+name: cleanup
+
+on:
+  schedule:
+    - cron: "0 18 * * *" # 매일 03:00 (한국 시간)
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "시험 실행 (지울 개수만 확인)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cleanup
+  cancel-in-progress: false
+
+jobs:
+  cleanup:
+    # 예약 실행은 CLEANUP_ENABLED=true 일 때만. 손으로 누른 실행은 항상.
+    if: github.event_name == 'workflow_dispatch' || vars.CLEANUP_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --prefix scripts/cleanup --omit=dev
+      - run: node scripts/cleanup/index.mjs
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}

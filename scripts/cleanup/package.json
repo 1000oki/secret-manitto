@@ -1,0 +1,9 @@
+{
+  "name": "secret-manitto-cleanup",
+  "private": true,
+  "type": "module",
+  "description": "30일 지난 방을 지우는 정리 스크립트 (GitHub Actions에서 실행)",
+  "dependencies": {
+    "firebase-admin": "14.5.1"
+  }
+}
