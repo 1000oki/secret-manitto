@@ -4,11 +4,11 @@ import { MIN_MEMBERS } from "../../domain/draw.js";
 import { groupName, isDrawn, isOpen } from "../../domain/room.js";
 import { useServices } from "../services.js";
 import { useCopy } from "../hooks.js";
-import { errorText, NETWORK_FAIL } from "../messages.js";
+import { errorText, NETWORK_FAIL, posterError } from "../messages.js";
 import { Msg } from "../components.jsx";
 import { GoogleCard } from "./GoogleCard.jsx";
 
-export function HostView({ auth, room, members }) {
+export function HostView({ auth, room, members, posterSrc }) {
   const { host, roomId, roomUrl } = useServices();
   const { uid } = auth;
   const [err, setErr] = useState("");
@@ -26,6 +26,7 @@ export function HostView({ auth, room, members }) {
   return (
     <div className="stack">
       <InfoCard room={room} onError={setErr} />
+      <PosterCard src={posterSrc} />
       <ShareCard room={room} />
       {!joined && (
         <p className="note">방장도 참가해야 마니또에 들어가요. <a href={roomUrl(roomId)}>참가 화면으로 가기</a></p>
@@ -88,9 +89,48 @@ function InfoCard({ room, onError }) {
       <label htmlFor="h-group">모임 이름 {input("group", "h-group", { maxLength: 30 })}</label>
       <div className="row2">
         <label htmlFor="h-budget">선물 금액 {input("budget", "h-budget", { maxLength: 20, placeholder: "예: 3만원 이내" })}</label>
-        <label htmlFor="h-date">파티 날짜 {input("date", "h-date", { maxLength: 20, placeholder: "예: 12월 27일" })}</label>
+        <label htmlFor="h-date">만나는 날 {input("date", "h-date", { maxLength: 20, placeholder: "예: 3월 14일" })}</label>
       </div>
       {saved && <p className="msg ok">저장했어요</p>}
+    </section>
+  );
+}
+
+// 모임 사진: 참가자 화면 위쪽 포스터 자리에 보인다.
+function PosterCard({ src }) {
+  const { host } = useServices();
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+  const fileRef = useRef(null);
+
+  async function pick(e) {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    setErr("");
+    setBusy(true);
+    try { await host.setPoster(file); } catch (x) { setErr(posterError(x)); } finally { setBusy(false); }
+  }
+
+  async function remove() {
+    setErr("");
+    setBusy(true);
+    try { await host.removePoster(); } catch { setErr(`사진을 지우지 못했어요. ${NETWORK_FAIL}`); } finally { setBusy(false); }
+  }
+
+  return (
+    <section className="card">
+      <span className="label-pink">모임 사진</span>
+      <p className="sub">참가자 화면 위쪽에 보여요. 방 링크를 아는 사람은 누구나 볼 수 있어요.</p>
+      {src && <img className="poster-preview" src={src} alt="모임 사진 미리보기" />}
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={pick} />
+      <Msg>{err}</Msg>
+      <div className="row-btns">
+        <button className="btn ghost small" onClick={() => fileRef.current?.click()} disabled={busy}>
+          {busy ? "올리는 중…" : src ? "사진 바꾸기" : "사진 올리기"}
+        </button>
+        {src && <button className="btn ghost small" onClick={remove} disabled={busy}>사진 지우기</button>}
+      </div>
     </section>
   );
 }
@@ -231,7 +271,7 @@ function DeleteCard({ members, onError }) {
   return (
     <section className="card">
       <span className="label-pink">방 삭제</span>
-      <p className="sub">파티가 끝났다면 방을 지워 주세요. 모임 정보, 참가자, 뽑기 결과가 모두 사라져요.</p>
+      <p className="sub">마니또가 끝났다면 방을 지워 주세요. 모임 정보, 참가자, 뽑기 결과가 모두 사라져요.</p>
       {confirming ? (
         <div className="confirm">
           <p className="sub">이 방과 링크가 완전히 사라지고 되돌릴 수 없어요. 링크를 열면 '방을 찾을 수 없어요'가 나와요.</p>

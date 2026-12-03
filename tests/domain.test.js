@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { drawCycle, assignTargets, MIN_MEMBERS } from "../src/domain/draw.js";
 import { isNameTaken, findDuplicateName, cleanName } from "../src/domain/member.js";
-import { newRoomId, sanitizeRoomId, isHostOf } from "../src/domain/room.js";
+import { newRoomId, sanitizeRoomId, isHostOf, isExpired } from "../src/domain/room.js";
 import { DomainError, ErrorCode } from "../src/domain/errors.js";
 import { randomInt } from "../src/infrastructure/random.js";
 
@@ -59,4 +59,13 @@ test("방: id는 8자, 헷갈리는 글자 없음 / 주소 값 정리 / 방장 �
   assert.equal(isHostOf({ hostUid: "h" }, "h"), true);
   assert.equal(isHostOf({ hostUid: "h" }, "g"), false);
   assert.equal(isHostOf(null, "h"), false);
+});
+
+test("방: 만든 지 30일이 지나면 닫힌다", () => {
+  const day = 24 * 60 * 60 * 1000;
+  const now = Date.UTC(2026, 11, 31);
+  assert.equal(isExpired(now - 29 * day, now), false);
+  assert.equal(isExpired(now - 30 * day, now), false);
+  assert.equal(isExpired(now - 30 * day - 1, now), true);
+  assert.equal(isExpired(0, now), false); // 만든 시각이 아직 없으면(저장 중) 닫지 않는다
 });

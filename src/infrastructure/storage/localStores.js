@@ -36,3 +36,19 @@ export function createHostedRoomsStore() {
     },
   };
 }
+
+// 받아 둔 모임 사진. 방장이 사진을 바꿨을 때(posterAt이 다를 때)만 다시 받는다. 최근 3개 방만.
+export function createPosterCache() {
+  const KEY = "manitto:posters";
+  return {
+    get(roomId, at) {
+      const hit = read(KEY, []).find((p) => p.roomId === roomId);
+      return hit && hit.at === at ? hit.data : null;
+    },
+    put(roomId, at, data) {
+      const list = read(KEY, []).filter((p) => p.roomId !== roomId);
+      list.unshift({ roomId, at, data });
+      write(KEY, list.slice(0, 3));
+    },
+  };
+}

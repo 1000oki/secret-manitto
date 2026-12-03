@@ -1,6 +1,10 @@
 // 방 규칙.
 export const RoomStatus = Object.freeze({ OPEN: "open", DRAWN: "drawn" });
 export const DEFAULT_GROUP = "우리 모임";
+// 방은 만든 지 30일이 지나면 닫힌다(규칙에서 막고, 방장이 들어오면 지운다).
+export const ROOM_TTL_DAYS = 30;
+export const isExpired = (createdAtMs, nowMs) =>
+  !!createdAtMs && nowMs - createdAtMs > ROOM_TTL_DAYS * 24 * 60 * 60 * 1000;
 
 const ID_CHARS = "abcdefghijkmnpqrstuvwxyz23456789"; // 헷갈리는 l, o, 0, 1 제외 (32자)
 const ID_LENGTH = 8;

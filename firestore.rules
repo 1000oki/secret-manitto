@@ -8,36 +8,44 @@ service cloud.firestore {
     // 구글 계정이 연결된 로그인(방장용).
     function google() { return signedIn() && 'google.com' in request.auth.token.firebase.identities; }
     function roomOf(room) { return get(/databases/$(db)/documents/rooms/$(room)).data; }
+    function isHost(d) { return signedIn() && d.hostUid == request.auth.uid; }
+    // 만든 지 30일이 지나지 않은 방. 지난 방은 아무도 못 보고, 방장만 지울 수 있다.
+    function fresh(d) { return d.createdAt > request.time - duration.value(30, 'd'); }
     // 방 문서에는 정해진 칸만, 화면 입력 길이만큼만 (용량 채우기 장난 막기).
     function validRoom(d) {
-      return d.keys().hasOnly(['hostUid', 'group', 'budget', 'date', 'status', 'createdAt'])
+      return d.keys().hasOnly(['hostUid', 'group', 'budget', 'date', 'status', 'createdAt', 'posterAt'])
           && d.group is string && d.group.size() <= 30
           && d.budget is string && d.budget.size() <= 20
           && d.date is string && d.date.size() <= 20
-          && d.status in ['open', 'drawn'];
+          && d.status in ['open', 'drawn']
+          && (!('posterAt' in d) || d.posterAt is timestamp);
     }
 
     match /rooms/{room} {
-      // 방 주소(id)를 아는 사람만 그 방 하나를 읽는다. 전체 방 목록은 누구도 못 본다.
-      allow get: if true;
-      // 목록 조회는 내가 방장인 방만 (where hostUid == 내 uid 조회).
-      allow list: if signedIn() && resource.data.hostUid == request.auth.uid;
-      // 처음 방을 여는 사람이 방장이 된다.
+      // 방 주소(id)를 아는 사람만 그 방 하나를 읽는다. 30일 지난 방은 못 읽는다.
+      allow get: if fresh(resource.data);
+      // 목록 조회는 내가 방장인 방만 (where hostUid == 내 uid 조회). 지난 방 정리에 쓰므로 기간 제한 없음.
+      allow list: if isHost(resource.data);
+      // 구글로 로그인한 사람이 방을 열면 방장이 된다. 만든 시각은 서버 시각으로만.
       allow create: if google() && request.resource.data.hostUid == request.auth.uid
+                    && request.resource.data.createdAt == request.time
                     && validRoom(request.resource.data);
-      // 방 설정과 상태는 방장만 바꾸고, 방장은 바뀌지 않는다.
-      allow update: if signedIn() && resource.data.hostUid == request.auth.uid
+      // 방 설정과 상태는 방장만 바꾸고, 방장과 만든 시각은 바뀌지 않는다.
+      allow update: if isHost(resource.data) && fresh(resource.data)
                     && request.resource.data.hostUid == resource.data.hostUid
+                    && request.resource.data.createdAt == resource.data.createdAt
                     && validRoom(request.resource.data);
-      // 방 삭제도 방장만.
-      allow delete: if signedIn() && resource.data.hostUid == request.auth.uid;
+      // 방 삭제는 방장만 (30일 지난 방도).
+      allow delete: if isHost(resource.data);
 
       match /members/{uid} {
-        allow read: if true;
+        // 방장은 30일 지난 방의 참가자도 읽는다 (정리할 때 지울 목록).
+        allow read: if fresh(roomOf(room)) || isHost(roomOf(room));
         // 참가는 본인 자리만, 참가를 받는 동안에만.
         allow create, update: if signedIn() && request.auth.uid == uid
                               && request.resource.data.keys().hasOnly(['name', 'pub', 'joinedAt'])
                               && roomOf(room).status == 'open'
+                              && fresh(roomOf(room))
                               && request.resource.data.name is string
                               && request.resource.data.name.size() > 0
                               && request.resource.data.name.size() <= 20
@@ -47,9 +55,21 @@ service cloud.firestore {
         allow delete: if signedIn() && (request.auth.uid == uid || roomOf(room).hostUid == request.auth.uid);
       }
 
+      // 모임 사진. 방장이 올리고, 30일 안 된 방이면 누구나 본다. 크기와 형식을 검사한다.
+      match /assets/{docId} {
+        allow read: if fresh(roomOf(room));
+        allow create, update: if isHost(roomOf(room)) && fresh(roomOf(room)) && docId == 'poster'
+                              && request.resource.data.keys().hasOnly(['data', 'updatedAt'])
+                              && request.resource.data.data is string
+                              && request.resource.data.data.size() <= 200000
+                              && request.resource.data.data.matches('data:image/jpeg;base64,[A-Za-z0-9+/=]+');
+        allow delete: if isHost(roomOf(room));
+      }
+
       match /draw/{docId} {
-        allow read: if true;
-        allow write: if signedIn() && roomOf(room).hostUid == request.auth.uid;
+        allow read: if fresh(roomOf(room));
+        allow create, update: if isHost(roomOf(room)) && fresh(roomOf(room));
+        allow delete: if isHost(roomOf(room));
       }
     }
   }

@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { groupName, isHostOf } from "../domain/room.js";
 import { useServices } from "./services.js";
-import { useAuth, useHostMode, useRoomData } from "./hooks.js";
+import { useAuth, useHostMode, usePoster, useRoomData } from "./hooks.js";
 import { CRYPTO_FAIL } from "./messages.js";
 import { Header, Loading, Msg, Poster } from "./components.jsx";
 import { HomeView } from "./views/HomeView.jsx";
@@ -20,6 +20,8 @@ export function App() {
   const uid = auth.uid;
   const hostMode = useHostMode();
   const { room, members, draw, failed } = useRoomData(uid);
+  const posterSrc = usePoster(room);
+  const [draftPoster, setDraftPoster] = useState(null); // 새 방 만들기에서 고른 사진(아직 저장 전)
   const [opened, setOpened] = useState(false);
   const [typedKey, setTypedKey] = useState(null);
 
@@ -42,7 +44,7 @@ export function App() {
 
   return (
     <>
-      <Poster {...screen.poster} />
+      <Poster {...screen.poster} src={roomId ? posterSrc : draftPoster} />
       <Header title={title} subtitle={screen.subtitle} />
       <Msg>{globalErr}</Msg>
       {screen.body}
@@ -52,7 +54,7 @@ export function App() {
   function pickScreen() {
     const loading = { poster: BIG_POSTER, subtitle: JOIN_SUBTITLE, body: <Loading /> };
     if (!uid) return loading;
-    if (!roomId) return { poster: BIG_POSTER, subtitle: "새 방을 만들고 링크를 단톡방에 올려 주세요", body: <HomeView auth={auth} /> };
+    if (!roomId) return { poster: BIG_POSTER, subtitle: "새 방을 만들고 링크를 단톡방에 올려 주세요", body: <HomeView auth={auth} poster={draftPoster} onPoster={setDraftPoster} /> };
     if (room === undefined) return loading;
     return hostMode ? hostScreen() : guestScreen();
   }
@@ -63,7 +65,7 @@ export function App() {
     return {
       poster: NO_POSTER,
       subtitle: "방장 화면 · 참가 현황이 실시간으로 보여요",
-      body: <HostView auth={auth} room={room} members={members} />,
+      body: <HostView auth={auth} room={room} members={members} posterSrc={posterSrc} />,
     };
   }
 

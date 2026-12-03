@@ -36,6 +36,26 @@ export function useRoomData(uid) {
   return { room, members, draw, failed };
 }
 
+// 이 방의 모임 사진(data URL). 없으면 null. 한 번 받은 사진은 브라우저에 두고, 바뀌었을 때만 다시 받는다.
+export function usePoster(room) {
+  const { roomId, repo, posterCache } = useServices();
+  const at = room?.posterAt?.toMillis?.() ?? null;
+  const [src, setSrc] = useState(null);
+  useEffect(() => {
+    if (!roomId || !at) { setSrc(null); return undefined; }
+    const cached = posterCache.get(roomId, at);
+    if (cached) { setSrc(cached); return undefined; }
+    let alive = true;
+    repo.getPoster(roomId).then((data) => {
+      if (!alive) return;
+      setSrc(data);
+      if (data) posterCache.put(roomId, at, data);
+    }).catch(() => { /* 사진을 못 받아도 기본 포스터로 */ });
+    return () => { alive = false; };
+  }, [roomId, at, repo, posterCache]);
+  return src;
+}
+
 // 주소에 &host(또는 #host)가 있으면 방장 화면.
 export function useHostMode() {
   const { hostParam } = useServices();

@@ -11,18 +11,20 @@ export function Msg({ kind = "err", children }) {
 export function Header({ title, subtitle }) {
   return (
     <header className="head">
-      <span className="eyebrow">SECRET MANITTO · YEAR-END PARTY</span>
+      <span className="eyebrow">SECRET MANITTO</span>
       <h1 className="gloss">{title}</h1>
       <p className="sub">{subtitle}</p>
     </header>
   );
 }
 
-export function Poster({ visible, small }) {
+// 모임 사진(src)이 있으면 그 사진, 없으면 기본 포스터.
+export function Poster({ visible, small, src }) {
   if (!visible) return null;
-  return (
-    <img className={small ? "poster small" : "poster"} src="/poster.svg" alt="마니또 포스터" width="1000" height="1347" />
-  );
+  const cls = `poster${small ? " small" : ""}${src ? " photo" : ""}`;
+  return src
+    ? <img className={cls} src={src} alt="모임 사진" />
+    : <img className={cls} src="/poster.svg" alt="마니또 포스터" width="1000" height="1347" />;
 }
 
 export function Loading() {

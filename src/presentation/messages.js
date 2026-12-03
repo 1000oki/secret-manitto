@@ -20,3 +20,10 @@ export function errorText(err, { fallback, overrides = {} }) {
   const pick = overrides[err.code] || common[err.code];
   return pick ? pick(err.detail) : fallback;
 }
+
+// 모임 사진을 고르거나 올리다 실패했을 때.
+export function posterError(err) {
+  if (err?.message === "not-image") return "사진 파일만 올릴 수 있어요.";
+  if (err?.message === "too-big") return "사진을 줄이지 못했어요. 다른 사진으로 해 주세요.";
+  return `사진을 올리지 못했어요. ${NETWORK_FAIL}`;
+}

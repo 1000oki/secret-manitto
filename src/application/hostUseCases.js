@@ -1,16 +1,50 @@
 // 방장이 하는 일.
 import { assignTargets } from "../domain/draw.js";
-import { DEFAULT_GROUP, newRoomId } from "../domain/room.js";
+import { DEFAULT_GROUP, isExpired, newRoomId } from "../domain/room.js";
 
-export function createHostUseCases({ roomId, repo, cipher, hostedRooms, random }) {
+export function createHostUseCases({ roomId, repo, cipher, hostedRooms, posterCache, random, shrinkImage }) {
+  // 올린 사진을 이 기기 캐시에 먼저 넣어 두어, 화면이 다시 내려받지 않고 바로 보여 준다.
+  function savePoster(id, data) {
+    const { at, done } = repo.setPoster(id, data);
+    posterCache.put(id, at, data);
+    return done;
+  }
+
   return {
     // 새 방을 만들고 이 기기의 "내가 만든 방"에 적어 둔다. 만든 방 id를 돌려준다.
-    async createRoom(uid, { group, budget, date }) {
+    // poster(preparePoster로 줄인 사진)가 있으면 방을 만든 뒤 올린다. 사진을 못 올려도 방은 만들어진다.
+    async createRoom(uid, { group, budget, date }, poster) {
       const id = newRoomId(random.randomBytes);
       const name = group.trim() || DEFAULT_GROUP;
       await repo.createRoom(id, { hostUid: uid, group: name, budget: budget.trim(), date: date.trim() });
       hostedRooms.add(id, name);
+      if (poster) await savePoster(id, poster).catch(() => { /* 방장 화면에서 다시 올릴 수 있다 */ });
       return id;
+    },
+
+    // 사진을 저장할 크기로 줄인다. 방을 만들기 전에 미리보기로 쓴다.
+    preparePoster(file) {
+      return shrinkImage(file);
+    },
+
+    // 내가 만든 방 목록. 30일 지난 방은 지우고 남은 방만 돌려준다.
+    async myRooms(uid, nowMs) {
+      const rooms = await repo.listHostedRooms(uid);
+      const expired = rooms.filter((r) => isExpired(r.createdAt, nowMs));
+      await Promise.allSettled(expired.map(async (r) => {
+        await repo.purgeRoom(r.id);
+        hostedRooms.remove(r.id);
+      }));
+      return rooms.filter((r) => !isExpired(r.createdAt, nowMs)).map(({ id, group }) => ({ id, group }));
+    },
+
+    // 모임 사진 올리기: 작게 줄여서 저장한다.
+    async setPoster(file) {
+      await savePoster(roomId, await shrinkImage(file));
+    },
+
+    removePoster() {
+      return repo.removePoster(roomId);
     },
 
     updateInfo(field, value) {

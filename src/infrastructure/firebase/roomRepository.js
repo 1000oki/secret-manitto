@@ -2,9 +2,10 @@
 //   rooms/{roomId}                 hostUid, group, budget, date, status, createdAt
 //   rooms/{roomId}/members/{uid}   name, pub, joinedAt
 //   rooms/{roomId}/draw/result     eph, base, entries, createdAt
+//   rooms/{roomId}/assets/poster   data(JPEG data URL), updatedAt   (방의 posterAt이 바뀐 시각)
 import {
-  doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp,
-  query, where, limit, getDocs,
+  doc, collection, onSnapshot, setDoc, updateDoc, deleteDoc, writeBatch, serverTimestamp, Timestamp,
+  query, where, limit, getDocs, getDoc, deleteField,
 } from "firebase/firestore";
 import { RoomStatus } from "../../domain/room.js";
 
@@ -13,6 +14,7 @@ export function createRoomRepository(db) {
   const membersRef = (roomId) => collection(db, "rooms", roomId, "members");
   const memberRef = (roomId, uid) => doc(db, "rooms", roomId, "members", uid);
   const drawRef = (roomId) => doc(db, "rooms", roomId, "draw", "result");
+  const posterRef = (roomId) => doc(db, "rooms", roomId, "assets", "poster");
 
   const joinedMs = (m) => m.joinedAt?.toMillis?.() ?? Infinity;
   const toMember = (d) => {
@@ -23,12 +25,14 @@ export function createRoomRepository(db) {
   return {
     // 방, 참가자, 결과를 실시간으로 받는다. 돌려준 함수를 부르면 멈춘다.
     watch(roomId, { onRoom, onMembers, onDraw, onError }) {
+      // 읽기 권한이 없으면(없는 방, 30일 지난 방) 방이 없는 것으로 본다.
+      const denied = (fallback) => (e) => (e?.code === "permission-denied" ? fallback() : onError(e));
       const unsubs = [
-        onSnapshot(roomRef(roomId), (s) => onRoom(s.exists() ? s.data() : null), onError),
+        onSnapshot(roomRef(roomId), (s) => onRoom(s.exists() ? s.data() : null), denied(() => onRoom(null))),
         onSnapshot(membersRef(roomId), (qs) => {
           onMembers(qs.docs.map(toMember).sort((a, b) => joinedMs(a) - joinedMs(b)));
-        }, onError),
-        onSnapshot(drawRef(roomId), (s) => onDraw(s.exists() ? s.data() : null), onError),
+        }, denied(() => onMembers([]))),
+        onSnapshot(drawRef(roomId), (s) => onDraw(s.exists() ? s.data() : null), denied(() => onDraw(null))),
       ];
       return () => unsubs.forEach((u) => u());
     },
@@ -37,15 +41,47 @@ export function createRoomRepository(db) {
     async listHostedRooms(uid) {
       const qs = await getDocs(query(collection(db, "rooms"), where("hostUid", "==", uid), limit(20)));
       return qs.docs
-        .map((d) => ({ id: d.id, group: d.data().group, at: d.data().createdAt?.toMillis?.() ?? 0 }))
-        .sort((a, b) => b.at - a.at)
-        .map(({ id, group }) => ({ id, group }));
+        .map((d) => ({ id: d.id, group: d.data().group, createdAt: d.data().createdAt?.toMillis?.() ?? 0 }))
+        .sort((a, b) => b.createdAt - a.createdAt);
+    },
+
+    // 참가자 목록을 직접 불러와 방을 통째로 지운다 (지난 방 정리용).
+    async purgeRoom(roomId) {
+      const qs = await getDocs(membersRef(roomId));
+      const batch = writeBatch(db);
+      qs.docs.forEach((d) => batch.delete(d.ref));
+      batch.delete(drawRef(roomId));
+      batch.delete(posterRef(roomId));
+      batch.delete(roomRef(roomId));
+      return batch.commit();
     },
 
     createRoom(roomId, { hostUid, group, budget, date }) {
       return setDoc(roomRef(roomId), {
         hostUid, group, budget, date, status: RoomStatus.OPEN, createdAt: serverTimestamp(),
       });
+    },
+
+    // 모임 사진. 방 문서의 posterAt으로 바뀐 걸 알리고, 사진은 따로 한 번만 받아 간다.
+    async getPoster(roomId) {
+      const s = await getDoc(posterRef(roomId));
+      return s.exists() ? s.data().data : null;
+    },
+
+    // 사진 버전(posterAt)은 기기 시각으로 정해 함께 돌려준다. 저장이 끝나기 전에 캐시에 넣어 둘 수 있다.
+    setPoster(roomId, data) {
+      const at = Timestamp.now();
+      const batch = writeBatch(db);
+      batch.set(posterRef(roomId), { data, updatedAt: serverTimestamp() });
+      batch.update(roomRef(roomId), { posterAt: at });
+      return { at: at.toMillis(), done: batch.commit() };
+    },
+
+    removePoster(roomId) {
+      const batch = writeBatch(db);
+      batch.delete(posterRef(roomId));
+      batch.update(roomRef(roomId), { posterAt: deleteField() });
+      return batch.commit();
     },
 
     updateRoom(roomId, patch) {
@@ -94,6 +130,7 @@ export function createRoomRepository(db) {
       const batch = writeBatch(db);
       memberUids.forEach((uid) => batch.delete(memberRef(roomId, uid)));
       batch.delete(drawRef(roomId));
+      batch.delete(posterRef(roomId));
       batch.delete(roomRef(roomId));
       return batch.commit();
     },

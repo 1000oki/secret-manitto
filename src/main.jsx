@@ -9,7 +9,8 @@ import { createHostUseCases } from "./application/hostUseCases.js";
 import { createFirebase } from "./infrastructure/firebase/client.js";
 import { createRoomRepository } from "./infrastructure/firebase/roomRepository.js";
 import { naclCipher } from "./infrastructure/crypto/naclCipher.js";
-import { createKeyStore, createHostedRoomsStore } from "./infrastructure/storage/localStores.js";
+import { createKeyStore, createHostedRoomsStore, createPosterCache } from "./infrastructure/storage/localStores.js";
+import { shrinkImage } from "./infrastructure/image.js";
 import * as random from "./infrastructure/random.js";
 import { ServicesContext } from "./presentation/services.js";
 import { App } from "./presentation/App.jsx";
@@ -22,6 +23,7 @@ const roomUrl = (id, host) => `${location.origin}/?room=${id}${host ? "&host" : 
 const firebase = createFirebase(firebaseConfig);
 const repo = createRoomRepository(firebase.db);
 const hostedRooms = createHostedRoomsStore();
+const posterCache = createPosterCache();
 const keyStore = createKeyStore(roomId, naclCipher.pubOf);
 
 const services = {
@@ -32,8 +34,9 @@ const services = {
   auth: firebase,
   repo,
   hostedRooms,
+  posterCache,
   guest: createGuestUseCases({ roomId, repo, cipher: naclCipher, keyStore }),
-  host: createHostUseCases({ roomId, repo, cipher: naclCipher, hostedRooms, random }),
+  host: createHostUseCases({ roomId, repo, cipher: naclCipher, hostedRooms, posterCache, random, shrinkImage }),
 };
 
 createRoot(document.getElementById("root")).render(
