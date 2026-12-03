@@ -2,12 +2,44 @@
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#ffc2e0"/><stop offset="1" stop-color="#ff3a99"/></linearGradient>
     <radialGradient id="bg" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="#3a0b24"/><stop offset="1" stop-color="#0b0709"/></radialGradient>
+    <linearGradient id="ph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9fcf"/><stop offset="1" stop-color="#d81b7a"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".55"/></filter>
   </defs>
   <rect width="1000" height="1347" fill="url(#bg)"/>
   <g fill="url(#g)" font-family="Arial Black, Arial, sans-serif" font-weight="900" text-anchor="middle">
-    <text x="500" y="330" font-size="150">SECRET</text>
-    <text x="500" y="1150" font-size="150">MANITTO</text>
+    <text x="500" y="230" font-size="140">SECRET</text>
+    <text x="500" y="370" font-size="140">MANITTO</text>
   </g>
-  <path d="M500 900 C 300 760, 280 560, 410 530 C 460 520, 490 550, 500 580 C 510 550, 540 520, 590 530 C 720 560, 700 760, 500 900 Z" fill="#e8177f" stroke="#ffb3d9" stroke-width="10"/>
-  <text x="500" y="1250" font-family="Arial, sans-serif" font-size="40" fill="#ffb3d9" text-anchor="middle">여기에 우리 모임 사진을 넣어 보세요 · public/poster.svg</text>
+  <g transform="translate(250 690) rotate(-9)">
+    <rect x="-150" y="-180" width="300" height="360" rx="10" fill="#fdeef5" filter="url(#sh)"/>
+    <rect x="-130" y="-160" width="260" height="250" rx="4" fill="url(#ph)"/>
+    <circle cx="0" cy="-60" r="52" fill="#2a0a1b"/>
+    <path d="M-95 90 C -95 10, -45 -2, 0 -2 C 45 -2, 95 10, 95 90 Z" fill="#2a0a1b"/>
+    <circle cx="0" cy="-60" r="30" fill="#ff5fae"/>
+    <text x="0" y="-46" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40" fill="#2a0a1b" text-anchor="middle">?</text>
+    <text x="0" y="145" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-weight="800" font-size="34" fill="#4a0a2c" text-anchor="middle">너?</text>
+    <rect x="-45" y="-198" width="90" height="34" fill="#ff9fcf" opacity=".75" transform="rotate(5.3999999999999995)"/>
+  </g>
+  <g transform="translate(755 670) rotate(8)">
+    <rect x="-150" y="-180" width="300" height="360" rx="10" fill="#fdeef5" filter="url(#sh)"/>
+    <rect x="-130" y="-160" width="260" height="250" rx="4" fill="url(#ph)"/>
+    <circle cx="0" cy="-60" r="52" fill="#2a0a1b"/>
+    <path d="M-95 90 C -95 10, -45 -2, 0 -2 C 45 -2, 95 10, 95 90 Z" fill="#2a0a1b"/>
+    <circle cx="0" cy="-60" r="30" fill="#ff5fae"/>
+    <text x="0" y="-46" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40" fill="#2a0a1b" text-anchor="middle">?</text>
+    <text x="0" y="145" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-weight="800" font-size="34" fill="#4a0a2c" text-anchor="middle">설마 너?</text>
+    <rect x="-45" y="-198" width="90" height="34" fill="#ff9fcf" opacity=".75" transform="rotate(-4.8)"/>
+  </g>
+  <g transform="translate(500 760) rotate(2)">
+    <rect x="-150" y="-180" width="300" height="360" rx="10" fill="#fdeef5" filter="url(#sh)"/>
+    <rect x="-130" y="-160" width="260" height="250" rx="4" fill="url(#ph)"/>
+    <circle cx="0" cy="-60" r="52" fill="#2a0a1b"/>
+    <path d="M-95 90 C -95 10, -45 -2, 0 -2 C 45 -2, 95 10, 95 90 Z" fill="#2a0a1b"/>
+    <circle cx="0" cy="-60" r="30" fill="#ff5fae"/>
+    <text x="0" y="-46" font-family="Arial Black, Arial, sans-serif" font-weight="900" font-size="40" fill="#2a0a1b" text-anchor="middle">?</text>
+    <text x="0" y="145" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-weight="800" font-size="34" fill="#4a0a2c" text-anchor="middle">아니면 너?</text>
+    <rect x="-45" y="-198" width="90" height="34" fill="#ff9fcf" opacity=".75" transform="rotate(-1.2)"/>
+  </g>
+  <text x="500" y="1110" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-weight="900" font-size="78" fill="#ff86c0" text-anchor="middle">내 마니또는 누구?</text>
+  <text x="500" y="1200" font-family="Apple SD Gothic Neo, Malgun Gothic, Noto Sans KR, sans-serif" font-size="36" fill="#c9a3b6" text-anchor="middle">방장이 모임 사진을 올리면 여기에 보여요</text>
 </svg>

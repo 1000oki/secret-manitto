@@ -138,9 +138,9 @@ export function RevealView({ hit, room, opened, onOpen }) {
           <p className="sub">님을 몰래 챙겨 주세요</p>
           <div className="chips center">
             {room.budget && <Chip>선물 {room.budget}</Chip>}
-            {room.date && <Chip>파티 {room.date}</Chip>}
+            {room.date && <Chip>만나는 날 {room.date}</Chip>}
           </div>
-          <p className="secret">파티 날까지 절대 비밀이에요</p>
+          <p className="secret">만나는 날까지 절대 비밀이에요</p>
         </section>
       )}
     </div>
