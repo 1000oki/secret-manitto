@@ -38,6 +38,16 @@ export function createHostUseCases({ roomId, repo, cipher, hostedRooms, posterCa
       return rooms.filter((r) => !isExpired(r.createdAt, nowMs)).map(({ id, group }) => ({ id, group }));
     },
 
+    // 내가 만든 방을 전부 지운다 (계정 삭제 전에). 지운 방 개수를 돌려준다.
+    async deleteAllRooms(uid) {
+      const rooms = await repo.listHostedRooms(uid, 0);
+      for (const r of rooms) {
+        await repo.purgeRoom(r.id);
+        hostedRooms.remove(r.id);
+      }
+      return rooms.length;
+    },
+
     // 모임 사진 올리기: 작게 줄여서 저장한다.
     async setPoster(file) {
       await savePoster(roomId, await shrinkImage(file));

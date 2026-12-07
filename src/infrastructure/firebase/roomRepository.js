@@ -38,8 +38,10 @@ export function createRoomRepository(db) {
     },
 
     // 내가 방장인 방 목록. 규칙상 본인 방만 조회된다. 최근 만든 방이 앞에 온다.
-    async listHostedRooms(uid) {
-      const qs = await getDocs(query(collection(db, "rooms"), where("hostUid", "==", uid), limit(20)));
+    // max를 빼면 전부 (계정 삭제 때).
+    async listHostedRooms(uid, max = 20) {
+      const mine = where("hostUid", "==", uid);
+      const qs = await getDocs(max ? query(collection(db, "rooms"), mine, limit(max)) : query(collection(db, "rooms"), mine));
       return qs.docs
         .map((d) => ({ id: d.id, group: d.data().group, createdAt: d.data().createdAt?.toMillis?.() ?? 0 }))
         .sort((a, b) => b.createdAt - a.createdAt);

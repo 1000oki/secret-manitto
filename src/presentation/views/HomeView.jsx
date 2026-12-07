@@ -97,6 +97,62 @@ export function HomeView({ auth, poster, onPoster: setPoster }) {
           </div>
         )}
       </section>
+      <DeleteAccountCard auth={auth} onDone={() => setMine([])} />
     </div>
   );
+}
+
+// 구글 계정 연결 끊고 내 정보 지우기: 내가 만든 방(참가자, 결과, 사진 포함)을 모두 지우고 계정(이메일)도 지운다.
+function DeleteAccountCard({ auth, onDone }) {
+  const { host } = useServices();
+  const [confirming, setConfirming] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState("");
+
+  async function remove() {
+    setErr("");
+    setBusy(true);
+    try {
+      // 팝업은 버튼을 누른 직후에 띄워야 막히지 않아서, 다시 확인을 가장 먼저 한다.
+      await auth.reauthGoogle();
+      await host.deleteAllRooms(auth.uid);
+      onDone();
+      await auth.deleteAccount();
+      location.href = "/";
+    } catch (e) {
+      setErr(deleteError(e));
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="card">
+      <span className="label-pink">내 정보 지우기</span>
+      <p className="sub">구글 계정 연결을 끊고, 내가 만든 방과 그 방의 참가자, 뽑기 결과, 모임 사진을 모두 지워요. 이 사이트에 남은 내 이메일도 함께 지워져요.</p>
+      <Msg>{err}</Msg>
+      {confirming ? (
+        <div className="confirm">
+          <p className="sub">되돌릴 수 없어요. 지금 진행 중인 마니또 방도 사라져요. 확인을 위해 구글 로그인 창이 한 번 더 떠요.</p>
+          <button className="btn" onClick={remove} disabled={busy}>{busy ? "지우는 중…" : "네, 모두 지울게요"}</button>
+          <button className="btn ghost" onClick={() => setConfirming(false)} disabled={busy}>취소</button>
+        </div>
+      ) : (
+        <button className="btn ghost small" onClick={() => setConfirming(true)}>내 정보 지우기</button>
+      )}
+    </section>
+  );
+}
+
+function deleteError(e) {
+  switch (e?.code) {
+    case "auth/popup-closed-by-user":
+    case "auth/cancelled-popup-request":
+      return "확인 창을 닫아서 지우지 않았어요.";
+    case "auth/popup-blocked":
+      return "팝업이 막혔어요. 팝업을 허용하고 다시 눌러 주세요.";
+    case "auth/user-mismatch":
+      return "지금 로그인한 구글 계정과 다른 계정을 골랐어요. 같은 계정으로 다시 해 주세요.";
+    default:
+      return "지우지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.";
+  }
 }

@@ -14,7 +14,10 @@ export function useAuth() {
     return stop;
   }, [auth]);
   const connectGoogle = async () => setUser(await auth.useGoogle());
-  return { uid: user?.uid ?? null, google: !!user?.google, failed, connectGoogle };
+  // 계정 삭제: 다시 확인(팝업) → 지우기. 지운 뒤에는 새 익명 계정으로 바뀐다(watchUser가 알려 준다).
+  const reauthGoogle = () => auth.reauthGoogle();
+  const deleteAccount = () => auth.deleteAccount();
+  return { uid: user?.uid ?? null, google: !!user?.google, failed, connectGoogle, reauthGoogle, deleteAccount };
 }
 
 // 방, 참가자, 뽑기 결과를 실시간으로. 아직 못 받았으면 room/draw는 undefined.
